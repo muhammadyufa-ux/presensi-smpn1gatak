@@ -48,10 +48,12 @@ jobs:
         shell: bash
         run: npx -y @google/clasp@latest push --force
 
-      - name: Create new Apps Script version (optional)
-        if: ${{ secrets.GAS_DEPLOYMENT_ID != '' }}
+      -       - name: Create new Apps Script version (optional)
+        if: ${{ vars.GAS_DEPLOYMENT_ID != '' }}
+        env:
+          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
         shell: bash
         run: |
           npx -y @google/clasp@latest deploy \
-            -i "${{ secrets.GAS_DEPLOYMENT_ID }}" \
+            -i "$GAS_DEPLOYMENT_ID" \
             -d "GitHub Actions ${{ github.sha }}"

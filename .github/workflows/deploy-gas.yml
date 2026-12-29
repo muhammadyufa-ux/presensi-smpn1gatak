@@ -5,7 +5,9 @@ on:
     branches:
       - main
     paths:
-      - "src/**"
+      - "**.gs"
+      - "**.html"
+      - "appsscript.json"
       - ".github/workflows/deploy-gas.yml"
   workflow_dispatch:
 
@@ -22,10 +24,10 @@ jobs:
           node-version: "20"
 
       - name: Configure clasp credentials & project
-        working-directory: src
         shell: bash
         run: |
-          echo "${{ secrets.CLASPRC_JSON }}" > ~/.clasprc.json
+          mkdir -p "$HOME"
+          printf '%s\n' "${{ secrets.CLASPRC_JSON }}" > "$HOME/.clasprc.json"
           cat << 'EOF' > .clasp.json
           {
             "scriptId": "${{ secrets.GAS_SCRIPT_ID }}",
@@ -33,22 +35,21 @@ jobs:
           }
           EOF
 
-      - name: Verify required files
-        working-directory: src
+      - name: Check Apps Script files in root
         shell: bash
         run: |
-          test -f Kode.gs
-          test -f Index.html
           ls -la
+          if [ ! -f Kode.gs ] && [ ! -f Code.gs ]; then
+            echo "Peringatan: Kode.gs atau Code.gs belum ada di root repository."
+            exit 1
+          fi
 
-      - name: Push Kode.gs and Index.html to Apps Script
-        working-directory: src
+      - name: Push to Apps Script
         shell: bash
         run: npx -y @google/clasp@latest push --force
 
       - name: Create new Apps Script version (optional)
-        if: ${{ vars.GAS_DEPLOYMENT_ID != '' }}
-        working-directory: src
+        if: ${{ secrets.GAS_DEPLOYMENT_ID != '' }}
         shell: bash
         run: |
           npx -y @google/clasp@latest deploy \

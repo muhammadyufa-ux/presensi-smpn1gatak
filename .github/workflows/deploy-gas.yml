@@ -5,8 +5,8 @@ on:
     branches:
       - main
     paths:
-      - "**.gs"
-      - "**.html"
+      - "*.gs"
+      - "*.html"
       - "appsscript.json"
       - ".github/workflows/deploy-gas.yml"
   workflow_dispatch:
@@ -40,20 +40,10 @@ jobs:
         run: |
           ls -la
           if [ ! -f Kode.gs ] && [ ! -f Code.gs ]; then
-            echo "Peringatan: Kode.gs atau Code.gs belum ada di root repository."
+            echo "Kode.gs atau Code.gs belum ada di root repository."
             exit 1
           fi
 
       - name: Push to Apps Script
         shell: bash
         run: npx -y @google/clasp@latest push --force
-
-      -       - name: Create new Apps Script version (optional)
-        if: ${{ vars.GAS_DEPLOYMENT_ID != '' }}
-        env:
-          GAS_DEPLOYMENT_ID: ${{ secrets.GAS_DEPLOYMENT_ID }}
-        shell: bash
-        run: |
-          npx -y @google/clasp@latest deploy \
-            -i "$GAS_DEPLOYMENT_ID" \
-            -d "GitHub Actions ${{ github.sha }}"

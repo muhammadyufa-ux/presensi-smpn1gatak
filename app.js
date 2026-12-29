@@ -1,4 +1,4 @@
-const API_URL = 'https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbzDzC7nXhXlWLVNJxFdnMF01FVWsOVR-jvI4yNeNgduZmZae8rZFu946vh9O2MKrlSWIg/exec';
 
 const state = {
   classes: [],
